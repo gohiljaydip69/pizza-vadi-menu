@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Pizza Vaડી — Digital QR Menu & Table Ordering</title>
+    <meta
+      name="description"
+      content="Browse Pizza Vaડી Surat's 100% vegetarian wood-fired menu, enter or scan your table number, customize 10-inch pizzas, and place orders directly from your table."
+    />
+    <link rel="icon" type="image/png" href="./assets/pizza-vadi-logo.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <!-- Compact Sticky Brand Header -->
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="logo-ring">
+            <img src="./assets/pizza-vadi-logo.png" alt="Pizza Vaડી Logo" />
+          </div>
+          <div>
+            <h1 class="brand-name">Pizza <em>Vaડી</em></h1>
+            <p class="brand-sub" id="brandSub">Open Daily • 11:00 AM – 11:00 PM</p>
+          </div>
+        </div>
+        <button class="cart-pill" id="headerCartBtn" type="button" aria-label="Open order cart">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+            <path d="M16 10a4 4 0 0 1-8 0" />
+          </svg>
+          <span class="cart-pill-label">Order</span>
+          <span class="cart-badge hidden" id="headerCartCount">0</span>
+        </button>
+      </div>
+      <div class="checkered-strip" aria-hidden="true"></div>
+    </header>
+
+    <main class="container">
+      <!-- Table Number Bar (auto-filled from ?table= QR scan!) -->
+      <section class="table-bar" id="tableBar" aria-label="Table number selection">
+        <div class="table-info">
+          <div class="qr-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1" />
+              <rect x="14" y="3" width="7" height="7" rx="1" />
+              <rect x="3" y="14" width="7" height="7" rx="1" />
+              <path d="M14 14h3v3h-3zM20 14h1v1h-1zM17 17h4v4h-4zM14 20h1v1h-1z" />
+            </svg>
+          </div>
+          <div>
+            <p class="table-eyebrow" id="tableEyebrow">Dine-In Table Ordering</p>
+            <p class="table-title" id="tableDisplay">Scan table QR or enter table number</p>
+          </div>
+        </div>
+        <form class="table-form" id="tableForm">
+          <input
+            type="text"
+            id="tableQuickInput"
+            placeholder="Table # (e.g. 4)"
+            maxlength="30"
+            aria-label="Table number"
+          />
+          <button type="submit" id="tableSaveBtn">Set</button>
+        </form>
+        <button type="button" class="table-change-btn hidden" id="tableChangeBtn">Change</button>
+      </section>
+
+      <!-- Search + Dietary Filter Row -->
+      <section class="controls">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Search pizza, lehsun bread, pasta, mojito, shake, Jain..."
+            aria-label="Search menu"
+          />
+          <button type="button" id="clearSearchBtn" class="clear-search hidden" aria-label="Clear search">×</button>
+        </div>
+        <div class="filter-pills">
+          <button type="button" class="pill active" data-filter="all">All (100% Veg)</button>
+          <button type="button" class="pill" data-filter="jain">Jain (J)</button>
+          <button type="button" class="pill" data-filter="popular">Bestsellers</button>
+        </div>
+      </section>
+
+      <!-- Sticky Category Chips -->
+      <nav class="category-bar" id="categoryBar" aria-label="Menu categories"></nav>
+
+      <!-- Menu Count Summary -->
+      <div class="menu-meta">
+        <span id="resultCount">Loading menu...</span>
+        <span class="pure-veg-tag"><span class="veg-dot"></span> 100% Pure Vegetarian</span>
+      </div>
+
+      <!-- Menu Item List / Grid -->
+      <section id="menuList" class="menu-sections" aria-live="polite"></section>
+    </main>
+
+    <!-- Sticky Bottom Cart Bar (mobile-friendly) -->
+    <button type="button" class="floating-cart hidden" id="floatingCartBtn">
+      <div class="floating-cart-left">
+        <span class="floating-badge" id="floatingCartCount">0</span>
+        <span id="floatingCartText">items in order</span>
+      </div>
+      <div class="floating-cart-right">
+        <span id="floatingCartTotal">₹0</span>
+        <span>View Order →</span>
+      </div>
+    </button>
+
+    <!-- Customization Bottom Sheet -->
+    <div class="overlay hidden" id="customModal" role="dialog" aria-modal="true" aria-labelledby="customTitle">
+      <div class="sheet" onclick="event.stopPropagation()">
+        <div class="sheet-header">
+          <div>
+            <p class="sheet-eyebrow">Customize 10" Wood-Fired Pizza</p>
+            <h2 id="customTitle">Pizza Name</h2>
+          </div>
+          <button type="button" class="icon-close" id="closeCustomBtn" aria-label="Close">×</button>
+        </div>
+        <div class="sheet-body" id="customBody"></div>
+        <div class="sheet-footer">
+          <div class="qty-control">
+            <button type="button" id="customQtyMinus">−</button>
+            <span id="customQtyVal">1</span>
+            <button type="button" id="customQtyPlus">+</button>
+          </div>
+          <button type="button" class="primary-btn" id="confirmCustomBtn">Add to Order • ₹0</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Cart & Place Order Drawer -->
+    <div class="overlay hidden" id="cartDrawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+      <aside class="drawer" onclick="event.stopPropagation()">
+        <div class="drawer-header">
+          <div>
+            <h2 id="cartTitle">Your Table Order</h2>
+            <p id="cartSub">0 items selected</p>
+          </div>
+          <button type="button" class="icon-close light" id="closeCartBtn" aria-label="Close cart">×</button>
+        </div>
+        <div class="checkered-strip" aria-hidden="true"></div>
+
+        <!-- Cart Form State -->
+        <div class="drawer-body" id="cartContent">
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" data-mode="Dine-In">Dine-In</button>
+            <button type="button" class="mode-btn" data-mode="Takeaway">Takeaway</button>
+          </div>
+
+          <div id="cartItemsList" class="cart-items"></div>
+
+          <div class="order-details" id="orderDetailsBox">
+            <p class="details-heading">Order Details</p>
+            <div id="tableFieldWrap">
+              <label for="drawerTableInput">Table Number <span class="req">*</span></label>
+              <input type="text" id="drawerTableInput" placeholder="e.g. Table 4 or T4" maxlength="30" />
+              <p class="field-error hidden" id="tableError">Please enter your Table Number.</p>
+            </div>
+            <div class="two-col">
+              <input type="text" id="guestNameInput" placeholder="Name (optional)" maxlength="80" />
+              <input type="tel" id="guestPhoneInput" placeholder="Phone (optional)" maxlength="20" />
+            </div>
+            <input type="text" id="guestNoteInput" placeholder="Note: Jain, less spicy, extra crisp..." maxlength="240" />
+          </div>
+
+          <button type="button" class="clear-btn hidden" id="clearCartBtn">Clear Order</button>
+        </div>
+
+        <!-- Cart Footer -->
+        <div class="drawer-footer" id="cartFooter">
+          <div class="totals">
+            <div><span>Subtotal</span><span id="sumSubtotal">₹0</span></div>
+            <div><span>Est. GST (5%)</span><span id="sumGst">₹0</span></div>
+            <div class="grand"><span>Total</span><span id="sumTotal">₹0</span></div>
+          </div>
+          <button type="button" class="primary-btn full" id="placeOrderBtn">Place Order</button>
+        </div>
+
+        <!-- In-Site Order Confirmation State (NO WhatsApp redirect!) -->
+        <div class="drawer-body hidden" id="confirmView">
+          <div class="confirm-card">
+            <div class="confirm-check">✓</div>
+            <h3>Order Placed!</h3>
+            <p class="confirm-meta" id="confirmMeta">PV-00000 • Dine-In • Table 4</p>
+            <p class="confirm-note" id="confirmNote"></p>
+          </div>
+          <div class="prepared-box">
+            <div class="prepared-head">
+              <span>Prepared Order Message</span>
+              <button type="button" id="copyOrderBtn">Copy</button>
+            </div>
+            <pre id="preparedMsg"></pre>
+          </div>
+          <button type="button" class="primary-btn full" id="backToMenuBtn">Back to Menu</button>
+        </div>
+      </aside>
+    </div>
+
+    <div class="toast hidden" id="toast"></div>
+
+    <script src="./config.js"></script>
+    <script src="./menu-data.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

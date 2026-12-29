@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pizza Vaડી — Printable Table QR Codes</title>
+    <link rel="icon" type="image/png" href="./assets/pizza-vadi-logo.png" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:wght@700&family=Plus+Jakarta+Sans:wght@500;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      body {
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        background: #faf5ea;
+        color: #12211d;
+        margin: 0;
+        padding: 24px;
+      }
+      .bar {
+        max-width: 1000px;
+        margin: 0 auto 24px;
+        background: #093129;
+        color: #fffdf7;
+        padding: 18px 22px;
+        border-radius: 18px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+      input {
+        padding: 8px 12px;
+        border-radius: 999px;
+        border: 1px solid #ebb32d;
+        background: #06201b;
+        color: #fffdf7;
+        font-size: 0.84rem;
+      }
+      button {
+        padding: 9px 18px;
+        border-radius: 999px;
+        border: none;
+        background: #ebb32d;
+        color: #06201b;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .grid {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+        gap: 16px;
+      }
+      .card {
+        background: #fffdf7;
+        border: 2px solid #093129;
+        border-radius: 18px;
+        padding: 16px;
+        text-align: center;
+        break-inside: avoid;
+      }
+      .card h2 {
+        font-family: 'Fraunces', serif;
+        color: #093129;
+        font-size: 1.15rem;
+        margin: 6px 0 10px;
+      }
+      .card img.qr {
+        width: 150px;
+        height: 150px;
+        border-radius: 10px;
+        border: 1px solid #e0d4bc;
+        padding: 4px;
+        background: #fff;
+      }
+      .table-tag {
+        display: inline-block;
+        margin-top: 10px;
+        background: #093129;
+        color: #f5cd62;
+        padding: 5px 14px;
+        border-radius: 999px;
+        font-weight: 800;
+        font-size: 0.88rem;
+      }
+      .sub {
+        font-size: 0.72rem;
+        color: #51615c;
+        margin-top: 6px;
+      }
+      @media print {
+        body {
+          background: #fff;
+          padding: 0;
+        }
+        .bar {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="bar">
+      <div>
+        <strong style="font-family:'Fraunces',serif;font-size:1.25rem;color:#f5cd62;">Pizza Vaડી Table QR Generator</strong>
+        <div style="font-size:0.78rem;opacity:0.85;">Each QR opens your menu pre-filled with that table number.</div>
+      </div>
+      <div class="controls">
+        <input id="baseUrl" type="url" style="width:260px;" />
+        <input id="count" type="number" min="1" max="50" value="12" style="width:72px;" />
+        <button id="genBtn" type="button">Generate</button>
+        <button type="button" onclick="window.print()">Print QR Cards</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <script>
+      const baseInput = document.getElementById('baseUrl');
+      const countInput = document.getElementById('count');
+      const grid = document.getElementById('grid');
+
+      baseInput.value = window.location.origin + window.location.pathname.replace(/qr-generator\.html.*$/, '');
+
+      function render() {
+        const base = baseInput.value.trim().replace(/\/+$/, '');
+        const total = Math.min(50, Math.max(1, Number(countInput.value) || 1));
+        grid.innerHTML = Array.from({ length: total }, (_, i) => {
+          const n = i + 1;
+          const url = `${base}/?table=${n}`;
+          const qr = `https://api.qrserver.com/v1/create-qr-code/?size=240x240&margin=8&data=${encodeURIComponent(url)}`;
+          return `
+            <div class="card">
+              <img src="./assets/pizza-vadi-logo.png" alt="Logo" style="width:38px;height:38px;border-radius:999px;object-fit:cover;background:#093129;" />
+              <h2>Pizza Vaડી</h2>
+              <img class="qr" src="${qr}" alt="Table ${n} QR Code" />
+              <div class="table-tag">Table ${n}</div>
+              <div class="sub">Scan to view menu &amp; place order</div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('genBtn').addEventListener('click', render);
+      render();
+    </script>
+  </body>
+</html>
