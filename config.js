@@ -6,6 +6,6 @@ window.PIZZA_VADI_CONFIG = {
   hours: 'Open Daily • 11:00 AM – 11:00 PM',
   location: 'Pal-Bhatha, Surat',
   adminWhatsappNumber: '919875041143',
-  apiUrl: '', // e.g. 'https://pizza-vadi-api.onrender.com/api'
+  apiUrl: 'https://pizza-vadi-backend.onrender.com/api', // e.g. 'https://pizza-vadi-api.onrender.com/api'
   gstRate: 0.05,
 };
